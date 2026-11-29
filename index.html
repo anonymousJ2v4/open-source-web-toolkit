@@ -1,1 +1,164 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Source Web Toolkit</title>
+<meta name="description" content="A collection of free online web tools.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#f1f5f9}
+header{padding:35px 20px;text-align:center;background:linear-gradient(135deg,#4f46e5,#9333ea)}
+header h1{margin:0;font-size:32px}
+header p{color:#e0e7ff}
+.container{max-width:1000px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:#151c31;border:1px solid #29344d;border-radius:16px;padding:20px}
+h2{font-size:19px;color:#a5b4fc}
+textarea,input{width:100%;padding:12px;border-radius:10px;border:1px solid #36415a;background:#0b1020;color:white;margin:8px 0}
+textarea{min-height:120px;resize:vertical}
+button{background:#6366f1;color:white;border:0;padding:12px 15px;border-radius:10px;cursor:pointer;margin:5px 3px;font-weight:bold}
+button:hover{background:#818cf8}
+.output{padding:12px;background:#0b1020;border-radius:10px;margin-top:10px;overflow-wrap:anywhere;min-height:35px}
+footer{text-align:center;padding:30px;color:#94a3b8}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ Open Source Web Toolkit</h1>
+<p>Free, simple and useful online tools</p>
+</header>
+
+<div class="container">
+<div class="grid">
+
+<div class="card">
+<h2>📝 Word Counter</h2>
+<textarea id="words" placeholder="Enter your text here..." oninput="countWords()"></textarea>
+<div class="output" id="wordResult">Words: 0 | Characters: 0</div>
+</div>
+
+<div class="card">
+<h2>🔠 Text Case Converter</h2>
+<textarea id="caseText" placeholder="Enter text..."></textarea>
+<button onclick="convertCase('upper')">UPPERCASE</button>
+<button onclick="convertCase('lower')">lowercase</button>
+<button onclick="convertCase('title')">Title Case</button>
+<div class="output" id="caseResult"></div>
+<button onclick="copyText('caseResult')">Copy Result</button>
+</div>
+
+<div class="card">
+<h2>🔗 URL Encoder / Decoder</h2>
+<textarea id="urlText" placeholder="Enter URL or text..."></textarea>
+<button onclick="urlEncode()">Encode</button>
+<button onclick="urlDecode()">Decode</button>
+<div class="output" id="urlResult"></div>
+<button onclick="copyText('urlResult')">Copy Result</button>
+</div>
+
+<div class="card">
+<h2>📋 JSON Formatter</h2>
+<textarea id="jsonText" placeholder='{"name":"John","age":25}'></textarea>
+<button onclick="formatJSON()">Format JSON</button>
+<div class="output" id="jsonResult"></div>
+<button onclick="copyText('jsonResult')">Copy Result</button>
+</div>
+
+<div class="card">
+<h2>🔐 Password Generator</h2>
+<input type="number" id="passLength" value="16" min="4" max="128" placeholder="Length">
+<button onclick="generatePassword()">Generate Password</button>
+<div class="output" id="passResult"></div>
+<button onclick="copyText('passResult')">Copy Password</button>
+</div>
+
+<div class="card">
+<h2>🎨 Color Picker</h2>
+<input type="color" id="colorPicker" value="#6366f1" oninput="showColor()">
+<div class="output" id="colorResult">#6366f1</div>
+<button onclick="copyText('colorResult')">Copy Color</button>
+</div>
+
+</div>
+</div>
+
+<footer>
+<p>Open Source Web Toolkit</p>
+<p>Free tools for everyone | MIT License</p>
+</footer>
+
+<script>
+function countWords(){
+let t=document.getElementById('words').value.trim();
+let w=t?t.split(/\s+/).length:0;
+document.getElementById('wordResult').textContent=
+'Words: '+w+' | Characters: '+document.getElementById('words').value.length;
+}
+
+function convertCase(type){
+let t=document.getElementById('caseText').value;
+if(type==='upper')t=t.toUpperCase();
+if(type==='lower')t=t.toLowerCase();
+if(type==='title')t=t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+document.getElementById('caseResult').textContent=t;
+}
+
+function urlEncode(){
+try{
+document.getElementById('urlResult').textContent=
+encodeURIComponent(document.getElementById('urlText').value);
+}catch(e){document.getElementById('urlResult').textContent='Error'}
+}
+
+function urlDecode(){
+try{
+document.getElementById('urlResult').textContent=
+decodeURIComponent(document.getElementById('urlText').value);
+}catch(e){document.getElementById('urlResult').textContent='Invalid encoded text'}
+}
+
+function formatJSON(){
+try{
+let j=JSON.parse(document.getElementById('jsonText').value);
+document.getElementById('jsonResult').textContent=
+JSON.stringify(j,null,2);
+}catch(e){
+document.getElementById('jsonResult').textContent='Invalid JSON. Please check your input.';
+}
+}
+
+function generatePassword(){
+let n=parseInt(document.getElementById('passLength').value);
+if(!n||n<4||n>128){
+document.getElementById('passResult').textContent='Choose a length from 4 to 128';
+return;
+}
+let chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+let result='';
+let array=new Uint32Array(n);
+crypto.getRandomValues(array);
+for(let i=0;i<n;i++)result+=chars[array[i]%chars.length];
+document.getElementById('passResult').textContent=result;
+}
+
+function showColor(){
+document.getElementById('colorResult').textContent=
+document.getElementById('colorPicker').value;
+}
+
+function copyText(id){
+let text=document.getElementById(id).textContent;
+if(!text)return;
+navigator.clipboard.writeText(text).then(()=>{
+alert('Copied successfully!');
+}).catch(()=>{
+alert('Copy failed. Please copy manually.');
+});
+}
+</script>
+
+</body>
+</html>
